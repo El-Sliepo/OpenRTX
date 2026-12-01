@@ -49,7 +49,7 @@ static void _ui_printFit(point_t pos, fontSize_t font, uint16_t left,
     size_t i = 0;
     while (i + 1 < n && gfx_getTextWidth(font, texts[i]) > avail)
         i++;
-    gfx_print(pos, font, TEXT_ALIGN_CENTER, color_white, "%s", texts[i]);
+    gfx_print(pos, font, TEXT_ALIGN_CENTER, (color_t){0, 255, 0, 255}, "%s", texts[i]);
 }
 
 /**
