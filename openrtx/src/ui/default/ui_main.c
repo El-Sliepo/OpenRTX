@@ -140,9 +140,9 @@ static void _ui_drawTetraInfo(void)
     /* No symbol: centred, the cell text reaches the left edge (as in M17) */
     if (ts.sysinfo) {
         const char *enc = ts.airEncryption ? " enc" : "";
-        snprintf(a, sizeof(a), "T %u-%u LA %u%s", ts.mcc, ts.mnc, ts.la, enc);
-        snprintf(b, sizeof(b), "T %u-%u%s", ts.mcc, ts.mnc, enc);
-        snprintf(c, sizeof(c), "T %u-%u", ts.mcc, ts.mnc);
+       snprintf(a, sizeof(a), "Entropia Digital LA %u%s", ts.la, enc);
+        snprintf(b, sizeof(b), "Entropia Digital%s", enc);
+        snprintf(c, sizeof(c), "Entropia Digital%s", enc);
         const char *cell[] = { a, b, c };
         _ui_printFit(layout.line2_pos, layout.line2_font, pad, cell, 3);
     } else {
