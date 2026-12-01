@@ -40,7 +40,7 @@
  * @param n: number of candidates.
  */
 static void _ui_printFit(point_t pos, fontSize_t font, uint16_t left,
-                         const char *const *texts, size_t n)
+                         color_t color, const char *const *texts, size_t n)
 {
     uint16_t avail = 0;
     if (CONFIG_SCREEN_WIDTH > 2 * left)
@@ -49,7 +49,7 @@ static void _ui_printFit(point_t pos, fontSize_t font, uint16_t left,
     size_t i = 0;
     while (i + 1 < n && gfx_getTextWidth(font, texts[i]) > avail)
         i++;
-    gfx_print(pos, font, TEXT_ALIGN_CENTER, (color_t){0, 255, 0, 255}, "%s", texts[i]);
+   gfx_print(pos, font, TEXT_ALIGN_CENTER, color, "%s", texts[i]);
 }
 
 /**
@@ -61,7 +61,7 @@ static void _ui_printWithSymbol(point_t pos, symbolSize_t symSize,
 {
     point_t end = gfx_drawSymbol(pos, symSize, TEXT_ALIGN_LEFT, color_white,
                                  symbol);
-    _ui_printFit(pos, font, end.x + TETRA_SYMBOL_GAP, texts, n);
+    _ui_printFit(pos, font, end.x + TETRA_SYMBOL_GAP, color_white, texts, n);
 }
 
 /**
@@ -133,24 +133,44 @@ static void _ui_drawTetraInfo(void)
 
     if (!ts.sync) {
         const char *searching[] = { "T searching" };
-        _ui_printFit(layout.line2_pos, layout.line2_font, pad, searching, 1);
+       _ui_printFit(layout.line2_pos, layout.line2_font, pad, color_white, searching, 1);
         return;
     }
 
     /* No symbol: centred, the cell text reaches the left edge (as in M17) */
     if (ts.sysinfo) {
-        const char *enc = ts.airEncryption ? " enc" : "";
-        snprintf(a, sizeof(a), "T %u-%u LA %u%s", ts.mcc, ts.mnc, ts.la, enc);
-        snprintf(b, sizeof(b), "T %u-%u%s", ts.mcc, ts.mnc, enc);
-        snprintf(c, sizeof(c), "T %u-%u", ts.mcc, ts.mnc);
-        const char *cell[] = { a, b, c };
-        _ui_printFit(layout.line2_pos, layout.line2_font, pad, cell, 3);
+    const char *enc = ts.airEncryption ? " enc" : "";
+const char *networkName = NULL;
+
+if (ts.mcc == 204 && ts.mnc == 7978)
+    networkName = "Chemelot";
+else if (ts.mcc == 204 && ts.mnc == 8062)
+    networkName = "Uni Maastricht";
+else if (ts.mcc == 204 && ts.mnc == 5000)
+    networkName = "Rieu";
+else if (ts.mcc == 206 && ts.mnc == 5963)
+    networkName = "Entropia Belgium";
+else if (ts.mcc == 204 && ts.mnc == 6359)
+    networkName = "Entropia Digital";
+
+if (networkName) {
+    snprintf(a, sizeof(a), "%s LA %u%s", networkName, ts.la, enc);
+    snprintf(b, sizeof(b), "%s%s", networkName, enc);
+    snprintf(c, sizeof(c), "%s", networkName);
+} else {
+    snprintf(a, sizeof(a), "T %u-%u LA %u%s", ts.mcc, ts.mnc, ts.la, enc);
+    snprintf(b, sizeof(b), "T %u-%u%s", ts.mcc, ts.mnc, enc);
+    snprintf(c, sizeof(c), "T %u-%u", ts.mcc, ts.mnc);
+}
+
+const char *cell[] = { a, b, c };
+_ui_printFit(layout.line2_pos, layout.line2_font, pad, color_white, cell, 3);
     } else {
         snprintf(a, sizeof(a), "T %u-%u CC %u", ts.mcc, ts.mnc,
                  ts.colourCode);
         snprintf(b, sizeof(b), "T %u-%u", ts.mcc, ts.mnc);
         const char *cell[] = { a, b };
-        _ui_printFit(layout.line2_pos, layout.line2_font, pad, cell, 2);
+     _ui_printFit(layout.line2_pos, layout.line2_font, pad, color_white, cell, 2); 
     }
 }
 
